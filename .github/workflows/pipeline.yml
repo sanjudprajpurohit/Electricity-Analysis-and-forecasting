@@ -1,0 +1,44 @@
+# Rebuilds the whole project on a fresh machine and checks the data.
+# Same steps as "How to run" in the README: download -> build database -> pytest.
+
+name: Pipeline and tests
+
+on:
+  push:
+    branches: [main]      # every time you push to main
+  pull_request:           # every pull request
+  workflow_dispatch:      # a "Run workflow" button on the Actions tab
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30   # stop if something hangs (e.g. an API is down)
+
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip      # reuse downloaded packages on the next run
+
+      - name: Install packages
+        run: pip install -r requirements.txt
+
+      # data/ is in .gitignore, so GitHub has to download the raw data itself
+      - name: Download prices (SMARD)
+        run: python src/download_smard.py
+
+      - name: Download weather (Open-Meteo)
+        run: python src/download_weather.py
+
+      - name: Make holidays table
+        run: python src/make_holidays.py
+
+      - name: Build database and run quality checks
+        run: python src/build_db.py
+
+      - name: Run tests
+        run: pytest -v
