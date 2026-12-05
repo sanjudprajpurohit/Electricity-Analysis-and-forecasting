@@ -35,7 +35,10 @@ def test_no_duplicate_hours(con):
 
 def test_no_gaps_between_hours(con):
     gaps = con.sql("""
-        SELECT previous_hour, ts_utc AS next_hour, step
+        SELECT
+            CAST(previous_hour AS VARCHAR) AS previous_hour,  -- as text, so Python
+            CAST(ts_utc AS VARCHAR) AS next_hour,             -- needs no time-zone
+            CAST(step AS VARCHAR) AS step                     -- package (pytz)
         FROM (
             SELECT
                 ts_utc,
