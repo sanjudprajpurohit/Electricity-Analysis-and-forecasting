@@ -34,14 +34,20 @@ def test_no_duplicate_hours(con):
 
 
 def test_no_gaps_between_hours(con):
-    n_gaps = one_value(con, """
-        SELECT COUNT(*) FROM (
-            SELECT ts_utc - LAG(ts_utc) OVER (ORDER BY ts_utc) AS step
+    gaps = con.sql("""
+        SELECT previous_hour, ts_utc AS next_hour, step
+        FROM (
+            SELECT
+                ts_utc,
+                LAG(ts_utc) OVER (ORDER BY ts_utc) AS previous_hour,
+                ts_utc - LAG(ts_utc) OVER (ORDER BY ts_utc) AS step
             FROM features
         )
         WHERE step <> INTERVAL 1 HOUR
-    """)
-    assert n_gaps == 0
+        ORDER BY ts_utc
+    """).fetchall()
+    # If this fails, the message lists every gap: (last hour before, first hour after, size)
+    assert gaps == [], f"{len(gaps)} gap(s) between hours (UTC): {gaps}"
 
 
 def test_lag_24h_is_price_24_hours_earlier(con):
