@@ -13,6 +13,8 @@ jobs:
   build-and-test:
     runs-on: ubuntu-latest
     timeout-minutes: 30   # stop if something hangs (e.g. an API is down)
+    env:
+      PYTHONUNBUFFERED: "1"   # print lines immediately, so the log is in the right order
 
     steps:
       - name: Get the code

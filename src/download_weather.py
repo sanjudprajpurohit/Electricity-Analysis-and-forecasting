@@ -29,11 +29,20 @@ OUT_FILE = Path("data/raw/weather.parquet")
 def get_json(params: dict, max_tries: int = 5) -> list:
     """Ask Open-Meteo for data and return its JSON answer.
 
-    If the server is busy (503) or we ask too often (429),
-    wait and try again, a little longer each time.
+    If the server is busy (503), we ask too often (429), or it doesn't
+    answer in time (timeout / dropped connection), wait and try again,
+    a little longer each time.
     """
     for attempt in range(1, max_tries + 1):
-        response = requests.get(URL, params=params, timeout=120)
+        try:
+            response = requests.get(URL, params=params, timeout=120)
+        except (requests.exceptions.Timeout,
+                requests.exceptions.ConnectionError) as error:
+            wait = 30 * attempt
+            print(f"  No answer from server ({type(error).__name__}), "
+                  f"waiting {wait} s (try {attempt} of {max_tries})...")
+            time.sleep(wait)
+            continue
         if response.status_code in (429, 503):
             wait = 30 * attempt
             print(f"  Server busy ({response.status_code}), waiting {wait} s "
