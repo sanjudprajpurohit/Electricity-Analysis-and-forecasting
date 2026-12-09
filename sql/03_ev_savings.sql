@@ -20,7 +20,7 @@ per_night AS (
         MIN(price_euro_mwh)                          AS price_cheapest_night
     FROM nights
     GROUP BY night
-    HAVING COUNT(*) >= 12          -- complete nights only
+    HAVING COUNT(price_euro_mwh) >= 12   -- complete nights only (hours with a price)
 ),
 per_day AS (
     -- Step 3: the cheapest hour of each whole day

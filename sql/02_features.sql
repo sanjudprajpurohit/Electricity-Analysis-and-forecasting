@@ -35,8 +35,9 @@ CREATE OR REPLACE TABLE features AS
 with price_history AS (
     SELECT
     *,
-    -- PAST PRICES. ROWS ARE HOURLY WITH NO GAPS (CHECKED IN OUR PREVIOUS FILE BUILD_DB.PY),
-    -- SO 24 ROWS BACK = 24 HOURS BACK.
+    -- PAST PRICES. prices_clean HAS ONE ROW FOR EVERY HOUR (missing hours have an
+    -- empty price), SO 24 ROWS BACK = 24 HOURS BACK. Checked in build_db.py.
+    -- After a missing hour the lag is empty, not wrong.
     LAG(price_euro_mwh, 24) OVER (ORDER BY ts_utc) AS price_lag_24h,
     LAG(price_euro_mwh, 48) OVER(ORDER BY ts_utc) AS price_lag_48h,
     LAG(price_euro_mwh, 168) OVER(ORDER BY ts_utc) AS price_lag_168h,
@@ -50,6 +51,7 @@ SELECT
     p.ts_utc,
     p.ts_local,
     p.price_euro_mwh,
+    p.is_missing,
     p.is_negative,
     --Calender
     p.year,
