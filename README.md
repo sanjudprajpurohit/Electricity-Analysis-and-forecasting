@@ -111,3 +111,10 @@ For the dashboard, open
 ## Status
 Complete: data pipeline, analysis, EV savings, forecast model, error analysis,
 tests and Power BI dashboard.
+
+
+# Cheap Power Hours
+
+[![Pipeline and tests](https://github.com/sanjudprajpurohit/Electricity-Analysis-and-forecasting/actions/workflows/pipeline.yml/badge.svg)](https://github.com/sanjudprajpurohit/Electricity-Analysis-and-forecasting/actions/workflows/pipeline.yml)
+
+German electricity prices change every hour and sometimes drop below zero.
